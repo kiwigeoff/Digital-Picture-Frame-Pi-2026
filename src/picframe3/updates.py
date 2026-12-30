@@ -42,7 +42,7 @@ from . import __version__
 
 _log = logging.getLogger(__name__)
 
-REPO = "sapnho/Digital-Picture-Frame-Pi-2026"
+REPO = "kiwigeoff/Digital-Picture-Frame-Pi-2026"
 BRANCH = "main"
 #: The file whose ``version =`` line says what is on GitHub.  pyproject.toml
 #: rather than a release or a tag: the installer installs whatever is on the

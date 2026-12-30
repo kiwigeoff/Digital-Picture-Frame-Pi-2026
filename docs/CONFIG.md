@@ -234,6 +234,21 @@ The web interface and REST API.
 | `cors_origins` | list of strings | `[]` | Named sites that may call this API from a browser, e.g. `https://ha.example.com`. Anything listed here can do everything this page can do — skip pictures, change settings, remove photographs — on behalf of anyone who visits it while on your network. Leave it empty unless you are embedding the API somewhere. `*` is refused: it would grant that to every site on the web. *(takes effect on restart)* *(advanced)* |
 | `allowed_hosts` | list of strings | `[]` | Extra names this frame answers to. It already answers to `localhost`, to its own hostname and to any address on your own network; add a name here only if you reach it through a reverse proxy or an unusual local domain. A request arriving under some other name is refused, which is what stops a web page from using your browser as a way in. *(takes effect on restart)* *(advanced)* |
 
+## `family`
+
+A second, smaller web page on a port of its own, for the family's phones: what is showing now, and the library, with adding pictures. Settings, removing pictures, filters and switching the screen off do not exist on that port. Not the page for guests, which only takes pictures.
+
+| key | type | default | |
+|---|---|---|---|
+| `enabled` | boolean | `False` | Serve the family page. Adding pictures there also needs **Allow uploads from the web page**, under Upload from the browser. *(takes effect on restart)* |
+| `port` | integer | `9080` | The family page is at `http://<this frame>:9080/`. It must differ from the port of this page. *(takes effect on restart)* |
+| `allow_controls` | boolean | `True` | Let the family skip, pause, and tap a picture in the library to show it. Off leaves them looking at pictures and adding their own. Takes effect at once. |
+| `auth_user` | string | *(empty)* | Set this and the password to require a login on the family page at home. The family link works without it. It is separate from the login of this page, so use a different password. *(takes effect on restart)* |
+| `auth_password` | string | *(empty)* | Only used when a user name is set. *(takes effect on restart)* |
+| `public_name` | string | *(empty)* | Only for reaching the family page from outside your home, through a service such as Tailscale Funnel: the address it gives you, for example `photoframe.something.ts.net`. From outside, only the family link opens the page; at home nobody needs it. Takes effect once saved. |
+| `link_key` | string | *(empty)* | The secret part of the family link. Made with the button on the Family page, not typed in. Without one, nobody outside your home gets in. *(advanced)* |
+| `host` | string | `'0.0.0.0'` | `0.0.0.0` listens on every network. Separate from the main page's, so that one can be kept to `127.0.0.1` while the family still reaches this one. *(takes effect on restart)* *(advanced)* |
+
 ## `input`
 
 Keyboard, touchscreen, mouse and GPIO buttons.

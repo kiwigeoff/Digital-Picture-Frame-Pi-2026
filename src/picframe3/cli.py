@@ -104,7 +104,7 @@ def cmd_run(args) -> int:
     if args.folder:
         config.library.picture_folders = list(args.folder)
     if args.no_http:
-        config.http.enabled = False
+        config.http.enabled = config.family.enabled = False
     if args.interval:
         config.slideshow.interval = args.interval
     from . import screens
@@ -1309,6 +1309,7 @@ def cmd_migrate(args) -> int:
     print(f"  captions     {', '.join(config.viewer.show_text) or 'none'}")
     print(f"  MQTT         {'on -> ' + config.mqtt.host if config.mqtt.enabled else 'off'}")
     print(f"  web          {'on, port ' + str(config.http.port) if config.http.enabled else 'off'}")
+    print(f"  family page  {'on, port ' + str(config.family.port) if config.family.enabled else 'off'}")
     if notes:
         print("\nNotes:")
         for note in notes:

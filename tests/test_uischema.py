@@ -103,6 +103,8 @@ def test_secrets_are_never_sent_to_the_browser(built):
     config = Config()
     config.mqtt.password = "hunter2"
     config.http.auth_password = "hunter2"
+    config.family.auth_password = "hunter2"
+    config.family.link_key = "hunter2"
     config.mail.password = "hunter2"
     built = uischema.schema(config)
     for section in built["sections"]:

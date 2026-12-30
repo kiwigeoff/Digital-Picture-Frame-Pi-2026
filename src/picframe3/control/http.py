@@ -202,6 +202,18 @@ def _split_host(value: str) -> tuple[str, str]:
     return host, port
 
 
+def _qr_svg(text: str) -> str:
+    """``text`` as a QR code to put in a page, or "" without the package."""
+    if not text:
+        return ""
+    try:
+        import segno
+    except ImportError:
+        return ""
+    return segno.make(text, error="m", micro=False).svg_inline(
+        scale=4, border=3, dark="#000", light="#fff")
+
+
 def host_is_local(host: str, allowed: set[str]) -> bool:
     """Whether a ``Host`` header may be the frame's own address.
 
@@ -942,6 +954,36 @@ class HttpServer:
             """
             await self.app.mail.check_async()
             return self.app.mail.snapshot()
+
+        # -- the family page's link --------------------------------------
+        def _family_link() -> dict[str, Any]:
+            from . import family
+
+            cfg = self.app.config.family
+            link = family.family_link(cfg)
+            return {"enabled": cfg.enabled, "address": family.public_name(cfg),
+                    "link": link, "qr": _qr_svg(link)}
+
+        @api.get("/api/family/link", dependencies=guard)
+        async def family_link():
+            """The link that opens the family page from outside the house."""
+            return _family_link()
+
+        @api.post("/api/family/link", dependencies=guard)
+        async def family_link_new():
+            """Make a new link.  The old one stops working at once.
+
+            Saved straight away: a link that is sent round and then forgotten
+            by a restart would be a puzzle for everybody who has it.
+            """
+            from .family import new_key
+
+            self.app.bus.submit(Command(Action.SET_CONFIG,
+                                        {"key": "family.link_key", "value": new_key()},
+                                        source="http"))
+            await asyncio.sleep(0.2)         # let the setting land first
+            self.app.save_config()
+            return _family_link()
 
         # -- library ---------------------------------------------------
         # Everything below reads SQLite, so everything below reads it in a

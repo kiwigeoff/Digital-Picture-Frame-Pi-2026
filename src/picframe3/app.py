@@ -394,6 +394,7 @@ class PicFrame:
     async def _start_services(self) -> list[asyncio.Task]:
         tasks: list[asyncio.Task] = []
         cfg = self.config
+        server = None
         if cfg.http.enabled:
             try:
                 from .control.http import HttpServer
@@ -402,6 +403,17 @@ class PicFrame:
                 tasks.append(asyncio.create_task(server.run(), name="http"))
             except Exception as exc:
                 _log.error("web interface disabled: %s", exc)
+        if cfg.family.enabled:
+            try:
+                if cfg.http.enabled and cfg.family.port == cfg.http.port:
+                    raise RuntimeError(f"port {cfg.family.port} is the main page's; "
+                                       "choose another family.port")
+                from .control.family import FamilyServer
+
+                family = FamilyServer(self, cfg.family, server)
+                tasks.append(asyncio.create_task(family.run(), name="family"))
+            except Exception as exc:
+                _log.error("family page disabled: %s", exc)
         if cfg.mqtt.enabled:
             try:
                 from .control.mqtt import MqttBridge

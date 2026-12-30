@@ -509,6 +509,40 @@ http:
   # a web page from using your browser as a way in. (restart) (advanced)
   allowed_hosts: []
 
+# A second, smaller web page on a port of its own, for the family's
+# phones: what is showing now, and the library, with adding pictures.
+# Settings, removing pictures, filters and switching the screen off do not
+# exist on that port. Not the page for guests, which only takes pictures.
+family:
+  # Serve the family page. Adding pictures there also needs **Allow uploads
+  # from the web page**, under Upload from the browser. (restart)
+  enabled: false
+  # The family page is at http://<this frame>:9080/. It must differ from the
+  # port of this page. (restart)
+  port: 9080
+  # Let the family skip, pause, and tap a picture in the library to show it.
+  # Off leaves them looking at pictures and adding their own. Takes effect
+  # at once.
+  allow_controls: true
+  # Set this and the password to require a login on the family page at home.
+  # The family link works without it. It is separate from the login of this
+  # page, so use a different password. (restart)
+  auth_user: ''
+  auth_password: ''       # Only used when a user name is set. (restart)
+  # Only for reaching the family page from outside your home, through a
+  # service such as Tailscale Funnel: the address it gives you, for example
+  # photoframe.something.ts.net. From outside, only the family link opens
+  # the page; at home nobody needs it. Takes effect once saved.
+  public_name: ''
+  # The secret part of the family link. Made with the button on the Family
+  # page, not typed in. Without one, nobody outside your home gets in.
+  # (advanced)
+  link_key: ''
+  # 0.0.0.0 listens on every network. Separate from the main page's, so that
+  # one can be kept to 127.0.0.1 while the family still reaches this one.
+  # (restart) (advanced)
+  host: 0.0.0.0
+
 # Keyboard, touchscreen, mouse and GPIO buttons.
 input:
   keyboard: true          # A keyboard plugged into the Pi, read straight from evdev. (restart)

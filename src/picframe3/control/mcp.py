@@ -66,8 +66,9 @@ SETTLE_SECONDS = 0.3
 #: ``mail`` because pointing the mailbox at another server would hand that
 #: server the stored password, and widening the sender list decides who may
 #: put a picture on somebody's wall.  ``guest`` because it opens a page that
-#: asks nobody for a password.
-LOCKED_SECTIONS = frozenset({"mcp", "http", "mail", "guest"})
+#: asks nobody for a password, and ``family`` because it opens a second door,
+#: with a link and a login of its own.
+LOCKED_SECTIONS = frozenset({"mcp", "http", "mail", "guest", "family"})
 
 INSTRUCTIONS = (
     "picframe3 is a digital picture frame on a Raspberry Pi. Start with "

@@ -46,6 +46,9 @@ REQUIRED = (
     "web/favicon-512x512.png",
     "web/icon-maskable-512x512.png",  # Android, cropped to the launcher's shape
     "web/icon-maskable.svg",
+    "web_family/index.html",          # the family page, on its own port
+    "web_family/family.js",
+    "web_family/family.css",
     "web_guest/index.html",           # where guests add a photograph
     "web_guest/guest.js",
     "web_guest/guest.css",

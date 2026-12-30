@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1018" media="(prefers-color-scheme: dark)">
+<title>Picture Frame</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="family.css">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <span class="dot" id="live"></span>
+    <strong id="brand-name">Picture Frame</strong>
+  </div>
+  <nav class="tabs">
+    <button class="tab is-active" type="button" data-view="now" aria-current="page">Now showing</button>
+    <button class="tab" type="button" data-view="library">Library</button>
+  </nav>
+</header>
+
+<main>
+  <section id="view-now" class="view is-active">
+    <div class="stage">
+      <img id="preview" alt="The picture on the frame" hidden>
+      <div id="preview-empty" class="empty">No picture yet</div>
+    </div>
+    <div class="meta">
+      <h1 id="title">—</h1>
+      <p id="subtitle" class="muted"></p>
+      <p id="caption"></p>
+      <p id="screen-off" class="muted" hidden>The frame's screen is off at the moment.</p>
+    </div>
+    <div class="controls" id="controls" hidden>
+      <button id="prev" class="btn" type="button">‹ Previous</button>
+      <button id="pause" class="btn btn-primary" type="button">Pause</button>
+      <button id="next" class="btn" type="button">Next ›</button>
+    </div>
+  </section>
+
+  <section id="view-library" class="view">
+    <section class="upload" aria-label="Add pictures to the frame">
+      <p class="muted upload-off" id="upload-off" hidden>Adding pictures is switched off on this frame.</p>
+      <div id="upload-on" hidden>
+        <button class="btn btn-primary add" id="pick" type="button">Add photos</button>
+        <p class="muted add-note" id="add-note"></p>
+        <input id="file-input" type="file" multiple hidden>
+      </div>
+      <div class="uplist" id="uplist" hidden>
+        <div class="uphead">
+          <span id="upsummary" role="status"></span>
+          <button class="btn" id="upstop" type="button">Stop</button>
+          <button class="btn" id="upclear" type="button">Clear</button>
+        </div>
+        <ul id="upitems"></ul>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search pictures" aria-label="Search pictures" autocomplete="off">
+      <select id="folder" aria-label="Folder"><option value="">All folders</option></select>
+    </div>
+    <p id="tap-hint" class="muted" hidden>Tap a picture to show it on the frame.</p>
+    <div id="grid" class="grid"></div>
+    <p id="grid-empty" class="empty" hidden>No pictures found.</p>
+    <p class="more"><button id="more" class="btn" type="button" hidden>Show more</button></p>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="family.js"></script>
+</body>
+</html>

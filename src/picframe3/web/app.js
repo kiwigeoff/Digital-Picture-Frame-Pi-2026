@@ -1369,6 +1369,7 @@ const ICONS = {
   updates: '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>',
   upload: '<path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16"/>',
   backup: '<rect x="7" y="9" width="10" height="12" rx="1.5"/><path d="M9 9V3h6v6M11 6h.01M13 6h.01"/>',
+  family: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="9" cy="13" r="1.6"/><circle cx="15" cy="13" r="1.6"/><path d="M6.5 18a2.5 2.5 0 0 1 5 0M12.5 18a2.5 2.5 0 0 1 5 0"/>',
   guest: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 15V8.5m0 0L9.5 11m2.5-2.5l2.5 2.5"/>',
   mcp: '<rect x="5" y="8" width="14" height="11"/><path d="M12 8V4M9 13h.01M15 13h.01M9 16h6"/>',
 };
@@ -1619,7 +1620,7 @@ function renderMain() {
         `The rest of “${escapeHtml(s.label)}” is under ` +
         `${escapeHtml(jobByName[OWNER[job.section]].kicker)} →</button></p>` : "");
 
-  if (["sync", "mail", "motion", "guest", "backup"].includes(job.name)) {
+  if (["sync", "mail", "motion", "family", "guest", "backup"].includes(job.name)) {
     $("#slot").replaceWith($("#sheet-extra"));
     openJob = job.name;
     drawSheetExtra(job);
@@ -2006,6 +2007,14 @@ function drawSheetExtra(job) {
     syncTimer = setInterval(refreshBackup, 2000);
     return;
   }
+  if (job && job.name === "family") {
+    box.hidden = false;
+    box.innerHTML = `<div class="panel"><p class="muted">Asking the frame…</p></div>`;
+    refreshFamily();
+    // The link appears once the address below it is filled in.
+    syncTimer = setInterval(refreshFamily, 4000);
+    return;
+  }
   if (job && job.name === "guest") {
     box.hidden = false;
     box.innerHTML = `<div class="panel"><p class="muted">Asking the frame…</p></div>`;
@@ -2046,6 +2055,62 @@ async function refreshSync() {
       `<div class="panel"><p class="muted">The frame could not be asked about ` +
       `Syncthing just now.</p></div>`;
   }
+}
+
+/* ---- The family page's link -------------------------------------------------
+   One link for the whole family, for when they are not at home. */
+async function refreshFamily() {
+  if (openJob !== "family") return stopSyncPolling();
+  try {
+    drawFamily(await api("/api/family/link"));
+  } catch (err) {
+    delete $("#sheet-extra").dataset.drawn;
+    $("#sheet-extra").innerHTML =
+      `<div class="panel"><p class="muted">The frame could not be asked about ` +
+      `the family link just now.</p></div>`;
+  }
+}
+
+function drawFamily(g) {
+  const box = $("#sheet-extra");
+  const rows = [`<p class="sync-head">Family link, for away from home</p>`];
+  if (!g.address) {
+    rows.push(`<p class="muted">Not set up. At home nobody needs a link. To reach the page
+      from anywhere, fill in “Address on the internet” below.</p>`);
+  } else if (!g.link) {
+    rows.push(`<p class="muted">Nobody outside your home can open the page until you make
+      a link.</p>
+      <p><button class="btn btn-primary" data-family="new" type="button">Make the family link</button></p>`);
+  } else {
+    if (!g.enabled) rows.push(`<p class="muted">The family page itself is switched off.</p>`);
+    rows.push(`<p>Send this to the family. Anybody who has it can open the page.</p>
+      <p><code style="overflow-wrap:anywhere">${escapeHtml(g.link)}</code></p>
+      <p><button class="btn btn-primary" data-family="copy" type="button">Copy the link</button>
+      <button class="btn" data-family="new" type="button">Make a new link</button></p>` +
+      (g.qr ? `<p>${g.qr}</p><p class="muted">Or scan it with a phone.</p>` : ""));
+  }
+  const html = `<div class="panel">${rows.join("")}</div>`;
+  if (box.dataset.drawn === html) return;
+  box.innerHTML = html;
+  box.dataset.drawn = html;
+  const copy = box.querySelector("[data-family=copy]");
+  if (copy) copy.onclick = async () => {
+    copy.textContent = (await copyText(g.link)) ? "Copied" : "Select it by hand";
+    setTimeout(() => { copy.textContent = "Copy the link"; }, 2500);
+  };
+  const make = box.querySelector("[data-family=new]");
+  if (make) make.onclick = async () => {
+    if (g.link && !confirm("Make a new link? The old one stops working at once, " +
+                           "and everybody needs the new one.")) return;
+    make.disabled = true;
+    try {
+      const fresh = await api("/api/family/link", { method: "POST", body: "{}" });
+      if (openJob === "family") drawFamily(fresh);
+    } catch (err) {
+      make.disabled = false;
+      make.textContent = "That did not work";
+    }
+  };
 }
 
 /* ---- Photos from guests ----------------------------------------------------

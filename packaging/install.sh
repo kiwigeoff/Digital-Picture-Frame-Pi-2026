@@ -109,7 +109,7 @@ else
   die "sudo is not installed and you are not root"
 fi
 
-REPO="${PICFRAME_REPO:-sapnho/Digital-Picture-Frame-Pi-2026}"
+REPO="${PICFRAME_REPO:-kiwigeoff/Digital-Picture-Frame-Pi-2026}"
 BRANCH="${PICFRAME_BRANCH:-main}"
 ARCHIVE="${PICFRAME_ARCHIVE:-https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz}"
 

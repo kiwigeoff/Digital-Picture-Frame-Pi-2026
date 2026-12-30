@@ -40,7 +40,7 @@ Use **Raspberry Pi Imager**.
 
 ```bash
 ssh pi@frame.local
-curl -fsSL https://raw.githubusercontent.com/sapnho/Digital-Picture-Frame-Pi-2026/main/packaging/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/kiwigeoff/Digital-Picture-Frame-Pi-2026/main/packaging/install.sh | bash
 ```
 
 *(Prefer to read it first? `curl -fsSL … -o install.sh && less install.sh && bash install.sh`.)*
@@ -113,7 +113,7 @@ sudo usermod -aG video,render,input "$USER"
 
 python3 -m venv --system-site-packages ~/.local/share/picframe3/venv
 ~/.local/share/picframe3/venv/bin/pip install \
-  "git+https://github.com/sapnho/Digital-Picture-Frame-Pi-2026#egg=picframe3[all]"
+  "git+https://github.com/kiwigeoff/Digital-Picture-Frame-Pi-2026#egg=picframe3[all]"
 sudo ln -sfn ~/.local/share/picframe3/venv/bin/picframe3 /usr/local/bin/picframe3
 
 picframe3 setup
@@ -291,6 +291,19 @@ Open **`http://frame.local:9000/`** on your phone:
 - **Library** — search, browse by folder, tap a thumbnail to jump to it
 - **Settings** — everything worth changing live, applied immediately, with a
   button to write it to the config file
+
+For the family there is a simpler page, with only what is showing now
+and the library, including adding photographs. Switch on **Settings → Family**
+and **Settings → Upload**, save and restart, and it is at
+`http://frame.local:9080/`. Settings, removing pictures and switching the
+screen off do not exist on that port. The full page is still on port 9000, so
+set a password under **Web interface** if they should not open it.
+
+The family page can also be reached from outside, through a service such as
+Tailscale Funnel (`sudo tailscale funnel --bg 9080`; never port 9000). Under
+**Settings → Family**, fill in the address it gives you, save, and press **Make
+the family link**. From outside, only that link opens the page. At home nothing
+changes.
 
 At the frame, a keyboard works (→ next, ← previous, `p` pause, `i` info,
 `o` screen off, `c` clock) and a touchscreen understands swipes and taps. A
@@ -544,7 +557,7 @@ Re-run the installer — it upgrades in place and leaves your configuration
 alone:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sapnho/Digital-Picture-Frame-Pi-2026/main/packaging/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/kiwigeoff/Digital-Picture-Frame-Pi-2026/main/packaging/install.sh | bash
 sudo systemctl restart picframe3@pi
 ```
 

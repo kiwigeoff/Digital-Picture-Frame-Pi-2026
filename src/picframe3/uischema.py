@@ -48,6 +48,11 @@ SECTION_PROSE = {
     "geo": "Turning GPS coordinates into place names for captions.",
     "mqtt": "The broker, and the Home Assistant device it announces.",
     "http": "The web interface and REST API.",
+    "family": "A second, smaller web page on a port of its own, for the family's "
+              "phones: what is showing now, and the library, with adding pictures. "
+              "Settings, removing pictures, filters and switching the screen off "
+              "do not exist on that port. Not the page for guests, which only "
+              "takes pictures.",
     "input": "Keyboard, touchscreen, mouse and GPIO buttons.",
     "power": "When the screen is on, off, or dimmed.",
     "motion": "A motion or presence sensor on the GPIO header: the screen comes "
@@ -80,6 +85,7 @@ SECTION_LABELS = {
     "geo": "Place names",
     "mqtt": "MQTT and Home Assistant",
     "http": "Web interface",
+    "family": "Family page",
     "input": "Buttons, keyboard and touch",
     "power": "Screen on and off",
     "motion": "Motion sensor",
@@ -229,6 +235,14 @@ NOTES = {
     "http.enabled": "This web interface and the REST API.",
     "http.host": "`0.0.0.0` listens on every network; `127.0.0.1` only on the frame itself.",
     "http.port": "The port this page is served on.",
+    "family.enabled": "Serve the family page. Adding pictures there also needs **Allow uploads from the web page**, under Upload from the browser.",
+    "family.port": "The family page is at `http://<this frame>:9080/`. It must differ from the port of this page.",
+    "family.allow_controls": "Let the family skip, pause, and tap a picture in the library to show it. Off leaves them looking at pictures and adding their own. Takes effect at once.",
+    "family.auth_user": "Set this and the password to require a login on the family page at home. The family link works without it. It is separate from the login of this page, so use a different password.",
+    "family.auth_password": "Only used when a user name is set.",
+    "family.public_name": "Only for reaching the family page from outside your home, through a service such as Tailscale Funnel: the address it gives you, for example `photoframe.something.ts.net`. From outside, only the family link opens the page; at home nobody needs it. Takes effect once saved.",
+    "family.link_key": "The secret part of the family link. Made with the button on the Family page, not typed in. Without one, nobody outside your home gets in.",
+    "family.host": "`0.0.0.0` listens on every network. Separate from the main page's, so that one can be kept to `127.0.0.1` while the family still reaches this one.",
     "guest.enabled": "Let guests add photographs at `http://<this frame>:9000/add`. That page never asks for a password, so anybody on your network can add pictures there and put them on the screen straight away. The pictures go into the folder chosen under Upload, with the same size limit; uploads from this page itself do not have to be on.",
     "guest.allow_controls": "Show Previous, Pause and Next to guests, so that they can stop on their photograph. A guest\u2019s pause ends by itself after ten minutes.",
     "http.auth_user": "Set this and the password to require a login.",
@@ -381,6 +395,12 @@ LABELS = {
     "upload.enabled": "Allow uploads from the web page",
     "upload.save_to": "Save the pictures in",
     "upload.max_file_mb": "Largest file (MB)",
+    "family.enabled": "Serve the family page",
+    "family.allow_controls": "The family may change the picture",
+    "family.auth_user": "User name",
+    "family.auth_password": "Password",
+    "family.public_name": "Address on the internet",
+    "family.link_key": "Secret part of the family link",
     "guest.enabled": "Let guests add photos",
     "guest.allow_controls": "Guests may control the slideshow",
     "detail": "How much of the address",
@@ -548,7 +568,8 @@ def check_path_setting(key: str, value: Any, config: Any = None) -> str | None:
 #: Free-text fields whose value is a secret and must never be echoed back.
 #: The web interface is usually open on a home network, so ``GET /api/config``
 #: returning the MQTT password in clear would be a real leak.
-SECRETS = {"mqtt.password", "http.auth_password", "mail.password"}
+SECRETS = {"mqtt.password", "http.auth_password", "family.auth_password",
+           "family.link_key", "mail.password"}
 
 #: What a secret reads as over the API.  Writing it back changes nothing, so a
 #: read-modify-write of the whole configuration cannot blank a password.
@@ -572,7 +593,8 @@ LIVE_SECTIONS = {"viewer", "slideshow", "geo", "power", "motion", "health", "net
                  "sync", "mail", "upload", "guest", "updates", "mcp"}
 LIVE_KEYS = {
     "display.brightness", "display.background",
-    "library.subfolder", "logging.level",
+    "library.subfolder", "logging.level", "family.allow_controls",
+    "family.public_name", "family.link_key",
     # Read when the picture is published rather than when the bridge starts,
     # so changing any of them takes effect on the next picture.
     "mqtt.publish_image", "mqtt.image_width", "mqtt.image_quality",
@@ -621,6 +643,7 @@ LIMITS: dict[str, tuple[float | None, float | None]] = {
     "library.rescan_interval": (0.0, None),
     "library.prune_max_fraction": (0.0, 1.0),
     "http.port": (1, 65535),
+    "family.port": (1024, 65535),
     "sync.gui_port": (1, 65535),
     "sync.versioning_days": (0, 3650),
     "mail.port": (1, 65535),
@@ -708,7 +731,7 @@ ADVANCED = {
     "mqtt.discovery_prefix", "mqtt.topic_prefix", "mqtt.tls_ca",
     "mqtt.tls_insecure", "mqtt.publish_interval",
     "mqtt.image_width", "mqtt.image_quality",
-    "http.host", "http.cors_origins", "http.allowed_hosts",
+    "http.host", "http.cors_origins", "http.allowed_hosts", "family.host", "family.link_key",
     "input.gpio_pull_up", "input.keymap",
     "motion.active_high",
     "logging.file", "logging.journald",
@@ -1028,6 +1051,21 @@ def _state_upload(c) -> str:
     return "On \u00b7 " + " \u00b7 ".join(bits)
 
 
+def _state_family(c) -> str:
+    """Whether the family has a page, where, and what it can do there."""
+    f = c.family
+    if not f.enabled:
+        return "Off \u2014 there is no family page"
+    if c.http.enabled and f.port == c.http.port:
+        return f"Cannot start \u2014 port {f.port} is this page's own"
+    bits = [f"port {f.port}",
+            "can add pictures" if c.upload.enabled else "adding pictures is off (see Upload)",
+            "can change the picture" if f.allow_controls else "cannot change the picture"]
+    if not (c.http.auth_user or ""):
+        bits.append("no password on the web interface, so they can open the settings too")
+    return "On \u00b7 " + " \u00b7 ".join(bits)
+
+
 def _state_guest(c) -> str:
     """Whether guests have a page, what they can do, and what they can reach."""
     if not c.guest.enabled:
@@ -1189,6 +1227,10 @@ JOBS = [
     {"name": "upload", "kicker": "Upload", "title": "Pictures put on the frame from this page",
      "section": "upload", "state": _state_upload,
      "fields": ["upload.enabled", "upload.save_to", "upload.max_file_mb"]},
+    {"name": "family", "kicker": "Family", "title": "A simple page for the family's phones",
+     "section": "family", "state": _state_family,
+     "fields": ["family.enabled", "family.port", "family.allow_controls",
+                "family.public_name", "family.auth_user", "family.auth_password"]},
     {"name": "guest", "kicker": "Guests", "title": "Photos that visitors add with their phone",
      "section": "guest", "state": _state_guest,
      "fields": ["guest.enabled", "guest.allow_controls"]},

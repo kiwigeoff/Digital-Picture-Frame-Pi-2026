@@ -173,6 +173,15 @@ def enforce(cfg: Config, main: Config) -> list[str]:
     if cfg.http.port == main.http.port:
         cfg.http.port = main.http.port + 1
         changed.append("http.port")
+    # Two family pages need two ports, and neither may be a main page's.
+    if cfg.family.enabled:
+        taken = {main.http.port, cfg.http.port}
+        if main.family.enabled:
+            taken.add(main.family.port)
+        while cfg.family.port in taken:
+            cfg.family.port += 1
+            if "family.port" not in changed:
+                changed.append("family.port")
     state = SECOND_STATE_DIR
     for key, name in (("library.database", "library.db3"),
                       ("library.deleted_folder", "deleted"),

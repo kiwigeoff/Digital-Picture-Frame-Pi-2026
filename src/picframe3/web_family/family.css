@@ -1,0 +1,43 @@
+/* The family page: the main page's stylesheet, sized for a thumb. */
+[hidden] { display: none !important; }
+body { padding-bottom: env(safe-area-inset-bottom); }
+main { max-width: 900px; }
+.bar { flex-wrap: nowrap; }
+.brand strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs { flex: none; }
+.tab { min-height: 44px; font-size: 15px; }
+.btn { min-height: 44px; }
+
+.stage, .stage.is-portrait {
+  width: min(100%, calc(62vh * var(--ar)));
+  margin: 0 auto; border-radius: var(--radius);
+}
+.meta { text-align: center; }
+.meta p { margin: 4px 0 0; }
+.controls { justify-content: center; }
+.controls .btn { flex: 1 1 0; max-width: 200px; }
+
+.add { width: 100%; font-size: 17px; min-height: 56px; }
+.add-note { margin: 8px 0 0; font-size: 13px; text-align: center; }
+/* 16px, or an iPhone zooms the page in when the box is tapped. */
+.toolbar input, .toolbar select { font-size: 16px; min-height: 44px; min-width: 0; }
+.toolbar select { flex: 1 1 160px; }
+#tap-hint { font-size: 13px; margin: 0 0 12px; }
+.grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+/* The cards are buttons here, so a keyboard and a screen reader find them. */
+button.card { border: 0; padding: 0; font: inherit; text-align: left; border-radius: 0; }
+.card:disabled { cursor: default; }
+.card .name {
+  position: absolute; inset: auto 0 0 0; padding: 18px 7px 5px; font-size: 11px; color: #fff;
+  background: linear-gradient(transparent, #000c);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.more { text-align: center; }
+
+#toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 30;
+  transform: translateX(-50%); width: max-content; max-width: 90vw; padding: 12px 20px; border-radius: 999px;
+  background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+#toast.on { opacity: 1; }

@@ -1,5 +1,11 @@
 # picframe3
 
+> This is a fork of [sapnho/Digital-Picture-Frame-Pi-2026](https://github.com/sapnho/Digital-Picture-Frame-Pi-2026)
+> with one addition, the **family page**: a small web page on a port of its own
+> with what is showing now and the library, for adding pictures from a phone. It
+> can be opened from outside the house with a private link. The Update button
+> installs this fork.
+
 A digital picture frame for **current Raspberry Pi OS**, rebuilt from the ground up.
 
 It renders with **OpenGL ES 3 on EGL, directly onto DRM/KMS** — no X server, no
@@ -192,7 +198,7 @@ the Pi and nothing to rebuild when Mesa updates.
 On **Raspberry Pi OS Lite (64-bit)**, Bookworm or Trixie:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sapnho/Digital-Picture-Frame-Pi-2026/main/packaging/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/kiwigeoff/Digital-Picture-Frame-Pi-2026/main/packaging/install.sh | bash
 ```
 
 That is the whole installation. It fetches the libraries, creates a virtual

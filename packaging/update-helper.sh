@@ -221,7 +221,7 @@ settings() {
   CONFIG="$USER_HOME/.config/picframe3/config.yaml"
   SERVICE="picframe3@$USER_NAME.service"
   UPDATE_UNIT="picframe3-update@$USER_NAME.service"
-  ARCHIVE="https://github.com/sapnho/Digital-Picture-Frame-Pi-2026/archive/refs/heads/main.tar.gz"
+  ARCHIVE="https://github.com/kiwigeoff/Digital-Picture-Frame-Pi-2026/archive/refs/heads/main.tar.gz"
   BACKUP="$VENV.previous"
   CONFIG_BACKUP="$STATE/config.yaml.before-update"
   LOG="$STATE/update.log"

@@ -275,6 +275,11 @@ class MqttBridge:
                 _log.warning("refusing a mail setting over MQTT: those are "
                              "changed on the frame's own web page")
                 return False
+            if str(command.payload.get("key") or "").startswith("family."):
+                # Who gets in from the internet is not for a broker message.
+                _log.warning("refusing a family page setting over MQTT: those "
+                             "are changed on the frame's own web page")
+                return False
             problem = check_path_setting(str(command.payload.get("key") or ""),
                                          command.payload.get("value"),
                                          self.app.config)

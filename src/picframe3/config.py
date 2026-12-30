@@ -388,6 +388,30 @@ class HttpConfig:
 
 
 @dataclass
+class FamilyConfig:
+    """A second web page, on its own port, with the picture and the library only.
+
+    See :mod:`picframe3.control.family`.  Whether pictures can be added there is
+    ``upload.enabled``, the same switch the main page obeys.
+    """
+
+    enabled: bool = False
+    port: int = 9080
+    #: Off leaves the family looking and adding, but not changing what is shown.
+    allow_controls: bool = True
+    auth_user: str = ""
+    auth_password: str = ""
+    #: The name this page has on the internet (``frame.example.ts.net``), when
+    #: something like Tailscale Funnel passes visitors on to it.  They need the
+    #: link with ``link_key`` in it; people at home do not.
+    public_name: str = ""
+    link_key: str = ""
+    #: Its own, so that the main page can be kept to 127.0.0.1 while this one
+    #: is open to the house.
+    host: str = "0.0.0.0"
+
+
+@dataclass
 class InputConfig:
     keyboard: bool = True
     touch: bool = True
@@ -554,6 +578,24 @@ class LoggingConfig:
     journald: bool = True
 
 
+#: Settings that only the family page has, never the page for guests.
+_FAMILY_ONLY = {"port", "host", "auth_user", "auth_password", "public_name", "link_key"}
+
+
+def _family_was_guest(data: dict) -> dict:
+    """The family page's settings from when its section was called ``guest``.
+
+    That name now belongs to a different page, one that never asks for a
+    password.  So an old section moves over whole, link included, and the
+    guests' page stays off until somebody switches it on.
+    """
+    old = data.get("guest")
+    if "family" in data or not isinstance(old, dict) or not _FAMILY_ONLY & set(old):
+        return data
+    _log.info("the settings under 'guest' are the family page's; reading them as 'family'")
+    return {**{k: v for k, v in data.items() if k != "guest"}, "family": old}
+
+
 @dataclass
 class Config:
     display: DisplayConfig = field(default_factory=DisplayConfig)
@@ -567,6 +609,7 @@ class Config:
     geo: GeoConfig = field(default_factory=GeoConfig)
     mqtt: MqttConfig = field(default_factory=MqttConfig)
     http: HttpConfig = field(default_factory=HttpConfig)
+    family: FamilyConfig = field(default_factory=FamilyConfig)
     input: InputConfig = field(default_factory=InputConfig)
     power: PowerConfig = field(default_factory=PowerConfig)
     motion: MotionConfig = field(default_factory=MotionConfig)
@@ -612,6 +655,7 @@ class Config:
     @classmethod
     def from_dict(cls, data: dict) -> Config:
         cfg = cls()
+        data = _family_was_guest(data)
         for section_field in fields(cls):
             if section_field.name == "source_path":
                 continue

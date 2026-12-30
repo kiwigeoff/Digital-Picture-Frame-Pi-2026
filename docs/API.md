@@ -265,6 +265,25 @@ curl -XPOST http://frame.local:9000/api/command \
 curl -N http://frame.local:9000/api/events
 ```
 
+### The family page
+
+With `family.enabled`, a second server answers on `family.port` (9080), with a
+login of its own (`family.auth_user`). A request that did not come straight from
+the home network needs the key in the family link, `/?key=…`, or the cookie that
+sets; `GET /api/family/link` on the main page tells the link, `POST`
+makes a new one. It has these addresses and no others; nothing in the table
+above exists there.
+
+| method | path | |
+|---|---|---|
+| GET | `/api/now`, `/api/now/picture` | what is showing, and a JPEG of it |
+| POST | `/api/control/previous`, `/next`, `/toggle_pause` | 403 when `family.allow_controls` is off |
+| GET | `/api/folders` | folder names inside the picture folder, with counts |
+| GET | `/api/photos?q=&folder=&limit=&offset=` | the library, without paths or coordinates |
+| GET | `/api/photo/{id}/thumb` | JPEG thumbnail |
+| POST | `/api/photo/{id}/show` | put it on the frame; 403 when `family.allow_controls` is off |
+| GET, PUT | `/api/upload`, `/api/upload?name=a.jpg` | as on the main page, without the choice of folder |
+
 ### The page for guests
 
 With `guest.enabled`, `/add` is a page where a guest adds a photograph and sees
